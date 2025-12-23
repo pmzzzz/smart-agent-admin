@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="net.lab1024.sa.admin.module.business.agent.dao.AgentDao">
+
+    <!-- 批量更新删除状态 -->
+    <update id="batchUpdateDeleted">
+        UPDATE t_agent
+        SET deleted_flag = #{deletedFlag}
+        WHERE agent_id IN
+        <foreach collection="agentIdList" open="(" close=")" separator="," item="item">
+            #{item}
+        </foreach>
+    </update>
+
+    <!-- 分页查询智能体 -->
+    <select id="query" resultType="net.lab1024.sa.admin.module.business.agent.domain.vo.AgentVO">
+        SELECT
+            t_agent.agent_id,
+            t_agent.agent_name,
+            t_agent.owner_name,
+            t_agent.price,
+            t_agent.description,
+            t_agent.link_url,
+            t_agent.icon_file_id,
+            t_file.file_key AS icon_file_key,
+            t_agent.status,
+            t_agent.create_time,
+            t_agent.update_time
+        FROM t_agent
+        LEFT JOIN t_file ON t_file.file_id = t_agent.icon_file_id
+        <where>
+            <if test="query.searchWord != null and query.searchWord != ''">
+                AND INSTR(t_agent.agent_name, #{query.searchWord})
+            </if>
+            <if test="query.ownerName != null and query.ownerName != ''">
+                AND INSTR(t_agent.owner_name, #{query.ownerName})
+            </if>
+            <if test="query.status != null">
+                AND t_agent.status = #{query.status}
+            </if>
+            <if test="query.deletedFlag != null">
+                AND t_agent.deleted_flag = #{query.deletedFlag}
+            </if>
+        </where>
+        <if test="query.sortItemList == null or query.sortItemList.size == 0">
+            ORDER BY t_agent.agent_id DESC
+        </if>
+    </select>
+
+</mapper>
+
